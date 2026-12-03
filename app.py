@@ -1,10 +1,10 @@
 """Streamlit interface for the trained MNIST digit classifier."""
 from pathlib import Path
 
-import joblib
 import streamlit as st
 from PIL import Image
 
+from model_loader import load_or_train_model
 from preprocessing import preprocess_image
 
 MODEL_PATH = Path(__file__).with_name("mnist_digit_classifier.pkl")
@@ -16,11 +16,7 @@ st.caption("The model expects a black background with a light digit, like MNIST.
 
 @st.cache_resource
 def load_model():
-    return joblib.load(MODEL_PATH)
-
-if not MODEL_PATH.exists():
-    st.warning("The trained model file is not here yet. Run the notebook through its save-model section, then place mnist_digit_classifier.pkl next to app.py.")
-    st.stop()
+    return load_or_train_model(MODEL_PATH)
 
 upload = st.file_uploader("Choose an image", type=["png", "jpg", "jpeg", "bmp", "webp"] )
 if upload is not None:
@@ -35,7 +31,8 @@ if upload is not None:
             st.subheader("Model input (28 × 28)")
             st.image(processed, clamp=True, use_container_width=True)
             st.caption("Black background and light strokes")
-        model = load_model()
+        with st.spinner("Preparing the MNIST classifier on first launch…"):
+            model = load_model()
         prediction = int(model.predict(features)[0])
         st.success(f"Predicted digit: **{prediction}**")
         if hasattr(model, "predict_proba"):
