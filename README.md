@@ -17,11 +17,11 @@ Use Python 3.10 or 3.11 in a virtual environment. From this folder:
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
 python -m pip install --upgrade pip
-pip install -r requirements.txt
+pip install -r requirements-notebook.txt
 jupyter notebook MNIST_Classification.ipynb
 ```
 
-Run notebook cells in order. The first call to Keras `mnist.load_data()` downloads MNIST and needs an internet connection. The notebook writes `mnist_digit_classifier.pkl` in the working directory. Keep that file beside `app.py` and `preprocessing.py`.
+Run notebook cells in order. The first call to Keras `mnist.load_data()` downloads MNIST and needs an internet connection. The notebook writes `mnist_digit_classifier.pkl` in the working directory. Keep that file beside `app.py` and `preprocessing.py` if you want the app to use your saved model.
 
 Then start the app:
 
@@ -33,12 +33,12 @@ Upload one clear digit on a plain background. The app shows the uploaded image a
 
 ## Deploy on Streamlit Community Cloud
 
-1. Create a GitHub repository and upload `app.py`, `preprocessing.py`, `requirements.txt`, and the trained `mnist_digit_classifier.pkl`. You can also include the notebook and README.
-2. Make sure the model was created by running the notebook and is in the repository root next to `app.py`. The model is a generated binary file; do not try to hand-edit it.
-3. Sign in to Streamlit Community Cloud, choose **Create app**, connect the repository, select the branch, and set the main file path to `app.py`.
-4. Deploy and wait for the build to finish. Open the app URL and test a clear digit image.
+1. Sign in to Streamlit Community Cloud, choose **Create app**, and connect this repository.
+2. Select the branch and set the main file path to `app.py`.
+3. Deploy and wait for the build to finish. On the first image upload, the app downloads and checksum-verifies the official Keras MNIST archive, trains the same `SGDClassifier`, and caches it for the running app. This first prediction needs internet access and can take longer. If `mnist_digit_classifier.pkl` is present beside `app.py`, the app loads that file instead.
+4. Open the app URL and test a clear digit image.
 
-A Streamlit account and repository access are needed to publish the URL. This project is prepared for deployment, but no cloud app is deployed from this workspace.
+A Streamlit account and repository access are needed to publish the URL.
 
 ## Important
 
